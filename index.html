@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <script src="app.js" defer></script>
+</head>
+<body>
+    <header>
+        <h1>iTask Manager</h1>
+        <button type="button" id="botaoNovaTarefa">&plus;</button>
+    </header>
+    <main>
+        <template id="criarTarefa">
+            <article class="tarefa">
+                <header>
+                    <input type="text" id="tituloTarefa" placeholder="Digite o titulo da tarefa" required>
+                </header>
+                <input type="text" id="descricaoTarefa" placeholder="Digite a descrição" required>
+                <button type="button" id="botaoAdicionarTarefa">Adicionar tarefa</button>
+            </article>
+        </template>
+        <template id="templateTarefa">
+            <article class="tarefa">
+                <h2>titulo</h2>
+                <p>descricao</p>
+                <p>data/hora</p>
+                <input type="checkbox" name="concluida" id="checkTarefa">
+                <button type="button" id="Delete">&#10060;</button>
+            </article>
+        </template>
+
+    </main>
+</body>
+</html>
