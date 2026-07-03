@@ -5,15 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>iTask Manager</title>
     <script type="module" src="app.js"  defer></script>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <header>
+    <header class="headerPrincipal">
         <h1>iTask Manager</h1>
         <button type="button" class="botaoNovaTarefa">&plus;</button>
     </header>
     <main>
         <template id="criarTarefa">
-            <article class="tarefa">
+            <article class="tarefa criarTarefa">
                 <header>
                     <input type="text" class="getTitulo" placeholder="Digite o titulo da tarefa" required>
                 </header>
@@ -23,10 +24,13 @@
         </template>
         <template id="templateTarefa">
             <article class="tarefa">
-                <h2 class="tituloTarefa">titulo</h2>
+                <header>
+                    <input type="checkbox" name="concluida" class="checkTarefa">
+                    <h2 class="tituloTarefa">titulo</h2>
+                </header>
                 <p class="descricaoTarefa">descricao</p>
                 <p class="datahoraTarefa">data/hora</p>
-                <input type="checkbox" name="concluida" class="checkTarefa">
+                
                 <button type="button" class="deletaTarefa">&#10060;</button>
             </article>
         </template>
