@@ -2,6 +2,7 @@ class App {
     listaTarefa: Tarefa[];
     mainSection: HTMLElement;
     criarTarefaElement: HTMLElement;
+    editarTarefaElement: HTMLElement;
 
     constructor() {
         this.bindMetodos();
@@ -10,11 +11,14 @@ class App {
         this.mainSection = document.querySelector("main") as HTMLElement;
 
         //Extracts the article from template
-        let temp = document.querySelector(
+        const temp = document.querySelector(
             "#criarTarefa",
         ) as HTMLTemplateElement;
         let fragment = temp.content.cloneNode(true) as DocumentFragment;
         this.criarTarefaElement = fragment.firstElementChild as HTMLElement;
+        //gera um novo node para edição evitando problema de conflito entre os listeners
+        fragment = temp.content.cloneNode(true) as DocumentFragment;
+        this.editarTarefaElement = fragment.firstElementChild as HTMLElement;
 
         document
             .querySelector(".botaoNovaTarefa")
@@ -26,12 +30,16 @@ class App {
         this.iniciaAdicionarTarefa = this.iniciaAdicionarTarefa.bind(this);
         this.criarTarefa = this.criarTarefa.bind(this);
         this.deleteTarefa = this.deleteTarefa.bind(this);
-        this.fecharCriacaoTarefa = this.fecharCriacaoTarefa.bind(this);
+        this.regerarCriacaoTarefa = this.regerarCriacaoTarefa.bind(this);
+        this.iniciaEdicaoTarefa = this.iniciaEdicaoTarefa.bind(this);
+        this.editaTarefa = this.editaTarefa.bind(this);
     }
 
     //adiciona listener ao botão de adicionar tarefa e coloca os campos a serem preenchidos no html
     iniciaAdicionarTarefa() {
-        this.criarTarefaElement.querySelector(".deletaTarefa")?.addEventListener("click", this.fecharCriacaoTarefa)
+        this.criarTarefaElement
+            .querySelector(".deletaTarefa")
+            ?.addEventListener("click", this.regerarCriacaoTarefa);
         this.mainSection.appendChild(this.criarTarefaElement);
         this.criarTarefaElement
             .querySelector(".botaoAdicionarTarefa")
@@ -49,25 +57,26 @@ class App {
 
             this.listaTarefa.unshift(tarefa);
 
-            this.fecharCriacaoTarefa();
-            this.criarTarefaElement.remove();
+            this.regerarCriacaoTarefa();
         } else {
             alert("O campo titulo é obrigatorio!");
         }
     }
-    //limpa o texto dos inputs e remove o card de criação 
-    fecharCriacaoTarefa() {
-        this.criarTarefaElement
-            .querySelectorAll("input")
-            .forEach((input) => (input.value = ""));
-            this.criarTarefaElement.remove();
+    // Gera outro card de criação evitando conflitos de listeners e limpando inputs
+    regerarCriacaoTarefa() {
+        this.criarTarefaElement.remove();
+        const temp = document.querySelector(
+            "#criarTarefa",
+        ) as HTMLTemplateElement;
+        let fragment = temp.content.cloneNode(true) as DocumentFragment;
+        this.criarTarefaElement = fragment.firstElementChild as HTMLElement;
     }
     //gera a instancia caso o titulo não seja nulo
     gerarInstancia(): Tarefa | undefined {
-        let inTitulo = this.criarTarefaElement.querySelector(
+        const inTitulo = this.criarTarefaElement.querySelector(
             ".getTitulo",
         ) as HTMLInputElement;
-        let inDescricao = this.criarTarefaElement.querySelector(
+        const inDescricao = this.criarTarefaElement.querySelector(
             ".getDescricao",
         ) as HTMLInputElement;
         if (inTitulo.value !== "") {
@@ -84,6 +93,12 @@ class App {
             ?.addEventListener("click", () => {
                 this.deleteTarefa(tarefa);
             });
+        tarefa
+            .getCard()
+            .querySelector(".editaTarefa")
+            ?.addEventListener("click", () => {
+                this.iniciaEdicaoTarefa(tarefa);
+            });
     }
 
     //Remove a tarefa da lista e do html da pagina
@@ -92,6 +107,101 @@ class App {
         this.listaTarefa.splice(index, 1);
 
         tarefa.removerTarefa();
+    }
+    //cria novo card de edição para evitar interferencias
+    regerarEdicaoTarefa() {
+        const temp = document.querySelector(
+            "#criarTarefa",
+        ) as HTMLTemplateElement;
+        let fragment = temp.content.cloneNode(true) as DocumentFragment;
+        this.editarTarefaElement = fragment.firstElementChild as HTMLElement;
+    }
+    //Permite editar o titulo e a descrição de uma tarefa
+    iniciaEdicaoTarefa(tarefa: Tarefa) {
+        let index = this.listaTarefa.indexOf(tarefa);
+
+        this.regerarEdicaoTarefa();
+        this.setValoresParaInputs(
+            this.listaTarefa[index]?.getTitulo(),
+            this.listaTarefa[index]?.getDescricao(),
+        );
+
+        this.configurarListenersEdicao(index);
+
+        this.trocaTarefaPorEdicao(tarefa);
+    }
+
+    //Coloca o titulo e a descrição atuais pre-preenchidos
+    setValoresParaInputs(
+        titulo: string | undefined,
+        descricao: string | undefined,
+    ) {
+        //somente executa caso titulo e descrição não seja nulos (segurança do typescript)
+        if (titulo && descricao!==undefined) {
+            const inTitulo = this.editarTarefaElement.querySelector(
+                ".getTitulo",
+            ) as HTMLInputElement;
+            const inDescricao = this.editarTarefaElement.querySelector(
+                ".getDescricao",
+            ) as HTMLInputElement;
+            inTitulo.value = titulo;
+            inDescricao.value = descricao;
+        }
+    }
+    //Coloca os listeneres da janela de edição
+    configurarListenersEdicao(index: number) {
+        this.editarTarefaElement
+            .querySelector(".botaoAdicionarTarefa")
+            ?.addEventListener("click", () => {
+                this.editaTarefa(index);
+            });
+        this.editarTarefaElement
+            .querySelector(".deletaTarefa")
+            ?.addEventListener("click", () => {
+                this.cancelarEdicao(index);
+            });
+    }
+    //Encontra o html da tarefa para colocar na mesma posição o card de edição
+    trocaTarefaPorEdicao(tarefa: Tarefa) {
+        const todasTarefas = this.mainSection.querySelectorAll(".tarefa");
+
+        const tarefaHtml = Array.from(todasTarefas).find((element) => {
+            const datahora = element.querySelector(".datahoraTarefa");
+            return datahora?.textContent === tarefa.getDataHora();
+        });
+        tarefaHtml?.replaceWith(this.editarTarefaElement);
+    }
+    //fecha edição sem concluir
+    cancelarEdicao(index: number) {
+        let htmlTarefa = this.listaTarefa[index]?.getCard() as HTMLElement;
+        this.editarTarefaElement.replaceWith(htmlTarefa);
+        this.regerarEdicaoTarefa();
+    }
+    //Conclui edição
+    editaTarefa(index: number) {
+        const inTitulo = this.editarTarefaElement.querySelector(
+            ".getTitulo",
+        ) as HTMLInputElement;
+        const inDescricao = this.editarTarefaElement.querySelector(
+            ".getDescricao",
+        ) as HTMLInputElement;
+        //atualiza somente se o titulo for valido
+        if (inTitulo.value !== "") {
+            this.listaTarefa[index]?.setTitulo(inTitulo.value);
+            this.listaTarefa[index]?.setDescricao(inDescricao.value);
+            this.listaTarefa[index]?.gerarHtml();
+            const htmlTarefa = this.listaTarefa[
+                index
+            ]?.getCard() as HTMLElement;
+
+            //verifica se é nulo pela segurança do typescript e troca o card de edição pelo novo html da tarefa
+            if (htmlTarefa) {
+                this.editarTarefaElement.replaceWith(htmlTarefa);
+                this.regerarEdicaoTarefa();
+            }
+        } else {
+            alert("O campo titulo é obrigatorio!");
+        }
     }
 }
 
@@ -107,10 +217,10 @@ class Tarefa {
         this.descricao = descricao;
         this.criacao = new Date();
 
-        let temp = document.getElementById(
+        const temp = document.getElementById(
             "templateTarefa",
         ) as HTMLTemplateElement;
-        let fragment = temp.content.cloneNode(true) as DocumentFragment;
+        const fragment = temp.content.cloneNode(true) as DocumentFragment;
 
         this.card = fragment.firstElementChild as HTMLElement;
         this.bindMetodos();
@@ -155,6 +265,9 @@ class Tarefa {
     }
     getTitulo(): string {
         return this.titulo;
+    }
+    getDataHora() {
+        return this.criacao.toLocaleString("pt-br");
     }
     getDescricao(): string {
         return this.descricao;
