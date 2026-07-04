@@ -26,14 +26,13 @@ class App {
         this.iniciaAdicionarTarefa = this.iniciaAdicionarTarefa.bind(this);
         this.criarTarefa = this.criarTarefa.bind(this);
         this.deleteTarefa = this.deleteTarefa.bind(this);
+        this.fecharCriacaoTarefa = this.fecharCriacaoTarefa.bind(this);
     }
 
     //adiciona listener ao botão de adicionar tarefa e coloca os campos a serem preenchidos no html
     iniciaAdicionarTarefa() {
+        this.criarTarefaElement.querySelector(".deletaTarefa")?.addEventListener("click", this.fecharCriacaoTarefa)
         this.mainSection.appendChild(this.criarTarefaElement);
-        console.log(
-            this.criarTarefaElement.querySelector(".botaoAdicionarTarefa"),
-        );
         this.criarTarefaElement
             .querySelector(".botaoAdicionarTarefa")
             ?.addEventListener("click", this.criarTarefa);
@@ -50,17 +49,18 @@ class App {
 
             this.listaTarefa.unshift(tarefa);
 
-            this.limparCriacoTarefa();
+            this.fecharCriacaoTarefa();
             this.criarTarefaElement.remove();
         } else {
             alert("O campo titulo é obrigatorio!");
         }
     }
-    //limpa o texto dos inputs após criar a classe com sucesso
-    limparCriacoTarefa() {
+    //limpa o texto dos inputs e remove o card de criação 
+    fecharCriacaoTarefa() {
         this.criarTarefaElement
             .querySelectorAll("input")
             .forEach((input) => (input.value = ""));
+            this.criarTarefaElement.remove();
     }
     //gera a instancia caso o titulo não seja nulo
     gerarInstancia(): Tarefa | undefined {

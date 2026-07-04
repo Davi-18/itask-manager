@@ -118,7 +118,6 @@ main{
     box-sizing: border-box;
     padding-left: 5px;
     flex-basis: 60%;
-    margin-left: 60px;
     font-size: 1.5rem;
     background-color: #151515;
     color: rgb(255, 230, 215);
@@ -153,4 +152,11 @@ main{
     margin-top: 10px;
     margin-right: 20px;
 }
-
+.criarTarefa .deletaTarefa {
+    /*obs: recebe as propriedades de deleta tarefa*/
+    align-self: flex-start;
+    margin-top: 20px;
+    margin-right: 10px;
+    height: 40px;
+    width: 40px;
+}
