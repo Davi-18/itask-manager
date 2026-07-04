@@ -10,6 +10,22 @@ body{
     color:rgb(255, 230, 215);
 }
 
+button{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+
+    background-color: #151515;
+    color: rgb(255, 230, 215);    
+    border: 1px solid rgb(195, 62, 14);
+    border-radius: 5px;
+}
+button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(140, 140, 140, 0.3);
+}
+
 .headerPrincipal{
     display: flex;
     flex-direction: row;
@@ -23,7 +39,6 @@ body{
 }
 .headerPrincipal button{
     background-color: #050505;
-    border: 1px solid rgb(195, 62, 14);
     border-radius: 10px;
     aspect-ratio: 1/1;
     width: 56px;
@@ -31,12 +46,8 @@ body{
     
     font-size: 2.5rem;
     font-weight: 200;
-    color: rgb(255, 230, 215);
 }
-.headerPrincipal button:hover{
-    transform: translateY(-2px);
-    box-shadow: 0 8px 20px rgba(140, 140, 140, 0.3);
-}
+
 main{
     display: flex;
     flex-direction: column-reverse;
@@ -47,7 +58,6 @@ main{
 .tarefa{
     display: flex;
     flex-direction: column;
-    background-color: #151515;
     box-shadow: 2px 4px 8px rgb(140, 140, 140, 0.2);
     padding: 10px;
     border-radius: 15px;
@@ -98,17 +108,10 @@ main{
 }
 .tarefa .deletaTarefa{
     align-self: flex-end;
-    background-color: #151515;
-    border: 1px solid rgb(195, 62, 14);
-    border-radius: 5px;
     width: 35px;
     height: 35px;
     margin-bottom: 20px;
     margin-right: 20px;
-}
-.tarefa .deletaTarefa:hover{
-    transform: translateY(-2px);
-    box-shadow: 0 8px 20px rgba(140, 140, 140, 0.3);
 }
 
 .criarTarefa .getTitulo{
@@ -140,24 +143,14 @@ main{
     border: 1px solid rgb(195, 62, 14);
 }
 .criarTarefa .botaoAdicionarTarefa{
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    text-align: center;
     align-self: flex-end;
     box-sizing: border-box;
     padding: 10px;
     font-size: 1.15rem;
-    background-color: #151515;
-    color: rgb(255, 230, 215);
-    border: 1px solid rgb(195, 62, 14);
-    border-radius: 5px;
+    
     width: auto;
     height: 35px;
     margin-top: 10px;
     margin-right: 20px;
 }
-.criarTarefa .botaoAdicionarTarefa:hover{
-    transform: translateY(-2px);
-    box-shadow: 0 8px 20px rgba(140, 140, 140, 0.3);
-}
+
