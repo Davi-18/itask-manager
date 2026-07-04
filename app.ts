@@ -3,9 +3,12 @@ class App {
     mainSection: HTMLElement;
     criarTarefaElement: HTMLElement;
     editarTarefaElement: HTMLElement;
+    indexEmEdicao: number | null;
 
     constructor() {
         this.bindMetodos();
+        //adicionado para evitar duas tarefas sendo editadas ao mesmo tempo
+        this.indexEmEdicao = null;
 
         this.listaTarefa = [];
         this.mainSection = document.querySelector("main") as HTMLElement;
@@ -119,7 +122,13 @@ class App {
     //Permite editar o titulo e a descrição de uma tarefa
     iniciaEdicaoTarefa(tarefa: Tarefa) {
         let index = this.listaTarefa.indexOf(tarefa);
+        //Verifica se tem alguma tarefa sendo editada, se tiver cacela-a antes de comçar a editar a proxima 
+        if(this.indexEmEdicao !== null && this.indexEmEdicao !== index){
+            this.cancelarEdicao(this.indexEmEdicao);
+        }
 
+        this.indexEmEdicao = index;
+        
         this.regerarEdicaoTarefa();
         this.setValoresParaInputs(
             this.listaTarefa[index]?.getTitulo(),
@@ -129,6 +138,7 @@ class App {
         this.configurarListenersEdicao(index);
 
         this.trocaTarefaPorEdicao(tarefa);
+    
     }
 
     //Coloca o titulo e a descrição atuais pre-preenchidos
@@ -137,7 +147,7 @@ class App {
         descricao: string | undefined,
     ) {
         //somente executa caso titulo e descrição não seja nulos (segurança do typescript)
-        if (titulo && descricao!==undefined) {
+        if (titulo && descricao !== undefined) {
             const inTitulo = this.editarTarefaElement.querySelector(
                 ".getTitulo",
             ) as HTMLInputElement;
@@ -176,6 +186,7 @@ class App {
         let htmlTarefa = this.listaTarefa[index]?.getCard() as HTMLElement;
         this.editarTarefaElement.replaceWith(htmlTarefa);
         this.regerarEdicaoTarefa();
+        this.indexEmEdicao = null;
     }
     //Conclui edição
     editaTarefa(index: number) {
@@ -198,6 +209,7 @@ class App {
             if (htmlTarefa) {
                 this.editarTarefaElement.replaceWith(htmlTarefa);
                 this.regerarEdicaoTarefa();
+                this.indexEmEdicao = null;
             }
         } else {
             alert("O campo titulo é obrigatorio!");

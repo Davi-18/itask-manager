@@ -2,6 +2,8 @@ class App {
     constructor() {
         var _a;
         this.bindMetodos();
+        //adicionado para evitar duas tarefas sendo editadas ao mesmo tempo
+        this.indexEmEdicao = null;
         this.listaTarefa = [];
         this.mainSection = document.querySelector("main");
         //Extracts the article from template
@@ -94,6 +96,11 @@ class App {
     iniciaEdicaoTarefa(tarefa) {
         var _a, _b;
         let index = this.listaTarefa.indexOf(tarefa);
+        //Verifica se tem alguma tarefa sendo editada, se tiver cacela-a antes de comçar a editar a proxima 
+        if (this.indexEmEdicao !== null && this.indexEmEdicao !== index) {
+            this.cancelarEdicao(this.indexEmEdicao);
+        }
+        this.indexEmEdicao = index;
         this.regerarEdicaoTarefa();
         this.setValoresParaInputs((_a = this.listaTarefa[index]) === null || _a === void 0 ? void 0 : _a.getTitulo(), (_b = this.listaTarefa[index]) === null || _b === void 0 ? void 0 : _b.getDescricao());
         this.configurarListenersEdicao(index);
@@ -136,6 +143,7 @@ class App {
         let htmlTarefa = (_a = this.listaTarefa[index]) === null || _a === void 0 ? void 0 : _a.getCard();
         this.editarTarefaElement.replaceWith(htmlTarefa);
         this.regerarEdicaoTarefa();
+        this.indexEmEdicao = null;
     }
     //Conclui edição
     editaTarefa(index) {
@@ -152,6 +160,7 @@ class App {
             if (htmlTarefa) {
                 this.editarTarefaElement.replaceWith(htmlTarefa);
                 this.regerarEdicaoTarefa();
+                this.indexEmEdicao = null;
             }
         }
         else {
